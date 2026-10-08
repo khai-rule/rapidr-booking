@@ -1,11 +1,11 @@
-import { supabaseServer } from "@/lib/supabase/server";
+import { getSupabaseServer } from "@/lib/supabase/server";
 import { Booking, BookingStatus, BookingWithDoctor } from "@/lib/types";
 
 const POSTGRES_UNIQUE_VIOLATION = "23505";
 
 /** Returns all bookings with joined doctor fields, ordered by slot time. Throws on DB error. */
 export async function listBookings(): Promise<BookingWithDoctor[]> {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .select("*, doctors(name, specialty)")
     .order("slot", { ascending: true });
@@ -18,7 +18,7 @@ export async function listBookings(): Promise<BookingWithDoctor[]> {
  * Returns null if not found or on DB error — callers should treat null as 404.
  */
 export async function getBooking(id: string): Promise<BookingWithDoctor | null> {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .select("*, doctors(name, specialty)")
     .eq("id", id)
@@ -40,7 +40,7 @@ export async function createBooking(input: {
   | { data: Booking; conflict: false; error: null }
   | { data: null; conflict: boolean; error: string }
 > {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .insert({
       doctor_id: input.doctorId,
@@ -72,7 +72,7 @@ export async function createBooking(input: {
 export async function getBookingStatus(
   id: string
 ): Promise<{ status: BookingStatus } | null> {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .select("status")
     .eq("id", id)
@@ -89,7 +89,7 @@ export async function updateBookingStatus(
   id: string,
   status: BookingStatus
 ): Promise<Booking | null> {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .update({ status })
     .eq("id", id)
@@ -104,7 +104,7 @@ export async function updateBookingStatus(
  * Used by the slots route to mark times as unavailable. Throws on DB error.
  */
 export async function getActiveSlotTimesForDoctor(doctorId: string): Promise<string[]> {
-  const { data, error } = await supabaseServer
+  const { data, error } = await getSupabaseServer()
     .from("bookings")
     .select("slot")
     .eq("doctor_id", doctorId)

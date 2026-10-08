@@ -10,14 +10,19 @@ import { createClient } from "@supabase/supabase-js";
 // here the individual Supabase reads can still be served from a stale
 // Next.js fetch cache. This is why status changes reverted on refresh and
 // booked slots continued to appear available after a booking was made.
-export const supabaseServer = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
+export function getSupabaseServer() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !serviceRoleKey) {
+    throw new Error("Supabase is not configured.");
+  }
+
+  return createClient(url, serviceRoleKey, {
     auth: { persistSession: false },
     global: {
       fetch: (url: RequestInfo | URL, options: RequestInit = {}) =>
         fetch(url, { ...options, cache: "no-store" }),
     },
-  }
-);
+  });
+}
